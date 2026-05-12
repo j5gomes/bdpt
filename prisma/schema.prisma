@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Author {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  bio       String?
+  birthYear Int?
+  deathYear Int?
+  country   String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  albums AlbumAuthor[]
+}
+
+model Publisher {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  country   String?
+  website   String?
+  logoUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  series Series[]
+}
+
+model Genre {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique
+
+  series SeriesGenre[]
+}
+
+model Series {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String       @unique
+  description String?
+  coverUrl    String?
+  status      SeriesStatus @default(ONGOING)
+  publisherId String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  publisher Publisher?    @relation(fields: [publisherId], references: [id])
+  albums    Album[]
+  genres    SeriesGenre[]
+}
+
+model Album {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  volume      Int?
+  isbn        String?   @unique
+  synopsis    String?
+  coverUrl    String?
+  pageCount   Int?
+  publishedAt DateTime?
+  language    String    @default("pt")
+  seriesId    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  series  Series?       @relation(fields: [seriesId], references: [id])
+  authors AlbumAuthor[]
+}
+
+model AlbumAuthor {
+  albumId  String
+  authorId String
+  role     AuthorRole @default(WRITER)
+
+  album  Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  author Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@id([albumId, authorId, role])
+}
+
+model SeriesGenre {
+  seriesId String
+  genreId  String
+
+  series Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  genre  Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([seriesId, genreId])
+}
+
+enum SeriesStatus {
+  ONGOING
+  COMPLETED
+  CANCELLED
+  HIATUS
+}
+
+enum AuthorRole {
+  WRITER
+  ARTIST
+  COLORIST
+  INKER
+  LETTERER
+}
