@@ -12,14 +12,18 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "db:seed": "node --env-file=.env --import tsx/esm prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "node --env-file=.env --import tsx/esm prisma/seed.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
     "@phosphor-icons/react": "^2.1.7",
     "@prisma/client": "^6.2.1",
-    "@tanstack/react-query": "^5.62.16",
     "@radix-ui/react-slot": "^1.1.2",
+    "@tanstack/react-query": "^5.62.16",
     "@tanstack/react-router": "^1.82.0",
     "cva": "^1.0.0-beta.1",
     "hono": "^4.6.20",
@@ -30,7 +34,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@tanstack/router-plugin": "^1.82.0",
-    "@types/node": "^22.10.7",
+    "@types/node": "^22.19.19",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
