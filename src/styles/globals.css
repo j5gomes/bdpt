@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   /* Colors */
   --color-background: #ffffff;
@@ -39,10 +41,40 @@
   /* Easings */
   --ease-emphasized-accelerate: cubic-bezier(0.3, 0, 1, 1);
   --ease-emphasized-decelerate: cubic-bezier(0, 0, 0, 1);
+
+  /* Misc */
+  --color-white: #ffffff;
+  --color-ring: var(--color-foreground);
+
+  /* Spinner animations */
+  --animate-spinner-dot: spinner-dot 1.4s ease-in-out infinite;
+  --animate-spinner-bar: spinner-bar 1.2s ease-in-out infinite;
+}
+
+@keyframes spinner-dot {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+@keyframes spinner-bar {
+  0%,
+  40%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  20% {
+    transform: scaleY(1);
+  }
 }
 
 @media (prefers-color-scheme: dark) {
-  @theme {
+  :root:not([data-theme="light"]) {
     --color-background: #0a0a0a;
     --color-foreground: #fafafa;
     --color-accent: #fafafa;
@@ -55,16 +87,14 @@
 }
 
 [data-theme="dark"] {
-  @theme {
-    --color-background: #0a0a0a;
-    --color-foreground: #fafafa;
-    --color-accent: #fafafa;
-    --color-accent-foreground: #0a0a0a;
-    --color-border: #262626;
-    --color-ring: #fafafa;
-    --color-muted: #171717;
-    --color-muted-foreground: #a3a3a3;
-  }
+  --color-background: #0a0a0a;
+  --color-foreground: #fafafa;
+  --color-accent: #fafafa;
+  --color-accent-foreground: #0a0a0a;
+  --color-border: #262626;
+  --color-ring: #fafafa;
+  --color-muted: #171717;
+  --color-muted-foreground: #a3a3a3;
 }
 
 * {

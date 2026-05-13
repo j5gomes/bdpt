@@ -1,18 +1,29 @@
 import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { readFileSync } from "node:fs";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { db } from "./lib/db";
 
-const app = new Hono().basePath("/api");
+const isProd = process.env.NODE_ENV === "production";
 
-app.use(logger());
-app.use(cors({ origin: "http://localhost:3000" }));
+// API router
+const api = new Hono();
 
-app.get("/health", (c) => c.json({ status: "ok" }));
+api.use(logger());
+api.use(
+  cors({
+    origin: isProd
+      ? (process.env.APP_URL ?? "*")
+      : "http://localhost:3000",
+  })
+);
+
+api.get("/health", (c) => c.json({ status: "ok" }));
 
 // Series
-app.get("/series", async (c) => {
+api.get("/series", async (c) => {
   const series = await db.series.findMany({
     include: { publisher: true, genres: { include: { genre: true } } },
     orderBy: { createdAt: "desc" },
@@ -20,7 +31,7 @@ app.get("/series", async (c) => {
   return c.json(series);
 });
 
-app.get("/series/:slug", async (c) => {
+api.get("/series/:slug", async (c) => {
   const series = await db.series.findUnique({
     where: { slug: c.req.param("slug") },
     include: {
@@ -34,10 +45,10 @@ app.get("/series/:slug", async (c) => {
 });
 
 // Albums
-app.get("/albums", async (c) => {
+api.get("/albums", async (c) => {
   const albums = await db.album.findMany({
     include: {
-      series: true,
+      series: { include: { publisher: true } },
       authors: { include: { author: true } },
     },
     orderBy: { publishedAt: "desc" },
@@ -45,7 +56,7 @@ app.get("/albums", async (c) => {
   return c.json(albums);
 });
 
-app.get("/albums/:slug", async (c) => {
+api.get("/albums/:slug", async (c) => {
   const album = await db.album.findUnique({
     where: { slug: c.req.param("slug") },
     include: {
@@ -58,12 +69,12 @@ app.get("/albums/:slug", async (c) => {
 });
 
 // Authors
-app.get("/authors", async (c) => {
+api.get("/authors", async (c) => {
   const authors = await db.author.findMany({ orderBy: { name: "asc" } });
   return c.json(authors);
 });
 
-app.get("/authors/:slug", async (c) => {
+api.get("/authors/:slug", async (c) => {
   const author = await db.author.findUnique({
     where: { slug: c.req.param("slug") },
     include: {
@@ -74,8 +85,19 @@ app.get("/authors/:slug", async (c) => {
   return c.json(author);
 });
 
+// Root app
+const app = new Hono();
+
+app.route("/api", api);
+
+if (isProd) {
+  app.use("/*", serveStatic({ root: "./dist" }));
+  const indexHtml = readFileSync("./dist/index.html", "utf-8");
+  app.get("*", (c) => c.html(indexHtml));
+}
+
 const port = Number(process.env.PORT ?? 3001);
 
 serve({ fetch: app.fetch, port }, () => {
-  console.log(`API running at http://localhost:${port}`);
+  console.log(`Server running at http://localhost:${port}`);
 });

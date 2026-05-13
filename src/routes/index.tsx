@@ -1,9 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Button } from '@/components/ui/button'
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute("/")({
   component: Home,
-})
+});
 
 function Home() {
   return (
@@ -14,10 +14,15 @@ function Home() {
           A maior base de dados de banda desenhada portuguesa.
         </p>
       </div>
+
       <div className="flex gap-3">
-        <Button>Explorar álbuns</Button>
-        <Button variant="outline">Explorar séries</Button>
+        <Button asChild>
+          <Link to="/albums">Explorar álbuns</Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/series">Explorar séries</Link>
+        </Button>
       </div>
     </div>
-  )
+  );
 }
